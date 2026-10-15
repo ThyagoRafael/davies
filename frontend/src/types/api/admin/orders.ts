@@ -1,6 +1,6 @@
 import type { OrderStatus } from "../order";
 
-interface Order {
+export interface OrderData {
 	user: string;
 	id: number;
 	status: OrderStatus;
@@ -9,4 +9,7 @@ interface Order {
 	createdAt: string;
 }
 
-export type OrdersData = Order[];
+export type OrdersListData = {
+	orders: OrderData[];
+	pageCount: number;
+};

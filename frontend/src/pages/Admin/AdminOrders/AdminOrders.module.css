@@ -56,3 +56,8 @@
 	display: flex;
 	justify-content: space-between;
 }
+
+.loading {
+	opacity: 0.5;
+	pointer-events: none;
+}

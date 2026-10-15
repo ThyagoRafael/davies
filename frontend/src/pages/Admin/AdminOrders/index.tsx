@@ -1,23 +1,43 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { formatMoney } from "../../../utils/formatMoney";
 import { getOrderStatusLabel } from "../../../utils/orderStatus";
 import styles from "./AdminOrders.module.css";
 import { useEffect, useState } from "react";
-import type { OrdersData } from "../../../types/api/admin/orders";
+import type { OrderData } from "../../../types/api/admin/orders";
 import { getOrdersData } from "../../../services/api/admin/orders";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { getErrorMessage } from "../../../utils/getErrorMessage";
 
 export default function AdminOrders() {
-	const [ordersData, setOrdersData] = useState<OrdersData>([]);
+	const [ordersData, setOrdersData] = useState<OrderData[]>([]);
+	const [totalPages, setTotalPages] = useState<number>(1);
+	const [searchParams] = useSearchParams();
+	const [loading, setLoading] = useState<boolean>(false);
+
+	const page = Number(searchParams.get("page")) || 1;
 
 	useEffect(() => {
 		async function fetchOrdersData() {
-			const data = await getOrdersData();
+			try {
+				setLoading(true);
 
-			setOrdersData(data);
+				const data = await getOrdersData(page);
+
+				setOrdersData(data.orders);
+				setTotalPages(data.pageCount);
+			} catch (error) {
+				alert(getErrorMessage(error));
+			} finally {
+				setLoading(false);
+			}
 		}
 
 		fetchOrdersData();
-	}, []);
+	}, [page]);
+
+	useEffect(() => {
+		window.scrollTo({ top: 0 });
+	}, [page]);
 
 	return (
 		<main className={styles.container}>
@@ -25,7 +45,7 @@ export default function AdminOrders() {
 				<h1>Pedidos</h1>
 			</header>
 
-			<ul className={styles.ordersList}>
+			<ul className={`${styles.ordersList} ${loading ? styles.loading : ""}`}>
 				{ordersData.map((order) => (
 					<li key={order.id}>
 						<Link
@@ -51,6 +71,24 @@ export default function AdminOrders() {
 					</li>
 				))}
 			</ul>
+
+			<div>
+				{page > 1 && (
+					<Link to={`?page=${page - 1}`}>
+						<FaArrowLeft size={16} />
+					</Link>
+				)}
+
+				<span>
+					{page} de {totalPages}
+				</span>
+
+				{page < totalPages && (
+					<Link to={`?page=${page + 1}`}>
+						<FaArrowRight size={16} />
+					</Link>
+				)}
+			</div>
 		</main>
 	);
 }

@@ -1,9 +1,9 @@
 import { api } from "..";
-import type { OrdersData } from "../../../types/api/admin/orders";
+import type { OrdersListData } from "../../../types/api/admin/orders";
 import type { OrderStatus } from "../../../types/api/order";
 
-export async function getOrdersData(): Promise<OrdersData> {
-	const { data } = await api.get("/admin/orders");
+export async function getOrdersData(page: number): Promise<OrdersListData> {
+	const { data } = await api.get(`/admin/orders?page=${page}`);
 
 	return data;
 }
