@@ -61,3 +61,15 @@
 	opacity: 0.5;
 	pointer-events: none;
 }
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	padding: 1rem;
+}
+
+.paginationInfo {
+	font-size: 0.875rem;
+}

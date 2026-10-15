@@ -72,19 +72,25 @@ export default function AdminOrders() {
 				))}
 			</ul>
 
-			<div>
+			<div className={styles.pagination}>
 				{page > 1 && (
-					<Link to={`?page=${page - 1}`}>
+					<Link
+						to={`?page=${page - 1}`}
+						aria-label="Página anterior"
+					>
 						<FaArrowLeft size={16} />
 					</Link>
 				)}
 
-				<span>
+				<span className={styles.paginationInfo}>
 					{page} de {totalPages}
 				</span>
 
 				{page < totalPages && (
-					<Link to={`?page=${page + 1}`}>
+					<Link
+						to={`?page=${page + 1}`}
+						aria-label="Próxima página"
+					>
 						<FaArrowRight size={16} />
 					</Link>
 				)}
