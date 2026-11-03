@@ -82,3 +82,9 @@
 
 	padding: 0.25rem 0.5rem;
 }
+
+.emptyContainer {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}

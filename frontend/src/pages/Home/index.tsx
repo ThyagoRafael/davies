@@ -91,10 +91,10 @@ export default function Home() {
 						</li>
 					))
 				) : (
-					<>
+					<div className={styles.emptyContainer}>
 						<p>Erro ao carregar produtos</p>
 						<p>Recarregue a página</p>
-					</>
+					</div>
 				)}
 			</ul>
 		</section>
