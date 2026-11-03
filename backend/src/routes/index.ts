@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { userRoutes } from "./user.routes.js";
+import { authRoutes } from "./auth.routes.js";
 import { productRoutes } from "./product.routes.js";
 import { cartRoutes } from "./cart.routes.js";
 import { cartItemRoutes } from "./cartItems.routes.js";
@@ -12,7 +12,7 @@ import { adminRoutes } from "./admin.routes.js";
 
 const routes = Router();
 
-routes.use("/users", userRoutes);
+routes.use("/auth", authRoutes);
 routes.use("/products", productRoutes);
 routes.use("/cart", cartRoutes);
 routes.use("/cart/items", cartItemRoutes);

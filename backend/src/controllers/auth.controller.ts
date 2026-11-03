@@ -5,7 +5,7 @@ import { encryptPassword, verifyPassword } from "../helpers/bcrypt.js";
 import { AppError } from "../errors/AppError.js";
 import { generateToken } from "../helpers/auth.js";
 
-export class UserController {
+export class AuthController {
 	register = async (req: Request, res: Response) => {
 		const passwordHash = await encryptPassword(req.body.password);
 
