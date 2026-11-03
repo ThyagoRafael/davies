@@ -47,59 +47,97 @@ Abaixo está o planejamento de desenvolvimento e o status atual das entregas:
 
 ## ⚙️ Como executar o projeto localmente
 
-O repositório está organizado em uma estrutura de monorepo com as pastas `frontend` e `backend` na raiz.
+O repositório está organizado em uma estrutura de monorepo, com as pastas `frontend` e `backend` na raiz.
 
 ### Pré-requisitos
-* [Node.js](https://nodejs.org/) instalado
-* Instância do [PostgreSQL](https://www.postgresql.org/) ativa
-* [Git](https://git-scm.com/) instalado
+
+- [Git](https://git-scm.com/) instalado
+- [Node.js](https://nodejs.org/) instalado
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e em execução
 
 ### Passos de Instalação
 
 **1. Clone o repositório**
+
 ```bash
-git clone https://github.com/ThyagoRafael/davies-roupas.git
-cd davies-roupas
+git clone https://github.com/ThyagoRafael/davies.git
+cd davies
 ```
 
-**2. Instalação de Dependências**  
-Você deve instalar as dependências em ambas as pastas:
+**2. Configuração das Variáveis de Ambiente (.env)**
+
+Crie os arquivos de configuração com base nos exemplos disponíveis:
+
+**No Back-end (`/backend`):**
+
 ```bash
-# Back-end
-cd backend
+cp backend/.env.example backend/.env
+```
+
+Configure as variáveis necessárias, incluindo `DATABASE_URL`, Stripe e Cloudinary.
+
+**No Front-end (`/frontend`):**
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+Configure a URL da API (`VITE_API_URL`) e as demais variáveis necessárias.
+
+**3. Inicialização do Back-end e Banco de Dados**
+
+Na raiz do projeto, execute:
+
+```bash
+docker compose up -d --build
+```
+
+O Docker Compose será responsável por construir e iniciar os containers do back-end e PostgreSQL.
+
+**4. Migrações do Banco de Dados**
+
+Após a inicialização dos containers, execute as migrações do Prisma:
+
+```bash
+docker compose exec api npx prisma migrate dev
+```
+
+**5. Instalação das Dependências do Front-end**
+
+```bash
+cd frontend
 npm install
-
-# Front-end
-cd ../frontend
-npm install
 ```
 
-**3. Configuração de Variáveis de Ambiente (.env)**  
-Crie os arquivos de configuração baseados nos exemplos:
+**6. Execução do Front-end**
 
-*No Back-end (`/backend`):*
+Ainda na pasta `frontend`, execute:
+
 ```bash
-cp .env.example .env
-# Abra o arquivo .env e preencha as chaves do DATABASE_URL, Stripe e Cloudinary
+npm run dev
 ```
 
-*No Front-end (`/frontend`):*
+O front-end estará disponível no endereço informado pelo Vite no terminal.
+
+### Encerrando os serviços
+
+**1. Front-end**
+
+No terminal em que o Vite está executando, pressione:
+
 ```bash
-cp .env.example .env
-# Abra o arquivo .env e preencha a URL da API (VITE_API_URL) e chaves públicas
+Ctrl + C
 ```
 
-**4. Migrações do Banco de Dados**  
-Na pasta `backend`, execute:
+**2. Back-end e Banco de Dados**
+
+Na raiz do projeto, execute:
+
 ```bash
-npx prisma migrate dev
+docker compose down
 ```
 
-**5. Execução**  
-Inicie os dois serviços simultaneamente em terminais separados:
-
-* **Terminal 1 (Back-end):** Dentro de `/backend` -> `npm run dev`
-* **Terminal 2 (Front-end):** Dentro de `/frontend` -> `npm run dev`
+Isso interrompe e remove os containers do backend e PostgreSQL, preservando os dados armazenados nos volumes.
 
 ---
 
@@ -111,7 +149,7 @@ Esta seção será atualizada após a publicação da aplicação.
 
 ## 👨‍💻 Autor
 
-Desenvolvido por **Thyago Rafael de Carvalho**
+Desenvolvido por **Thyago Rafael**
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/thyago-rafael/)
 [![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ThyagoRafael)
