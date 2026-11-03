@@ -3,9 +3,10 @@ import Button from "../../components/form/Button";
 import Field from "../../components/form/Field";
 import styles from "./Auth.module.css";
 import { useEffect, useState, type FormEvent } from "react";
-import axios from "axios";
 import { redirectAfterLogin } from "../../helpers/logout";
 import { useAuth } from "../../hooks/useAuth";
+import { loginRequest } from "../../services/api/auth";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function Login() {
 	const [formData, setFormData] = useState({
@@ -42,16 +43,12 @@ export default function Login() {
 		try {
 			setIsLoading(true);
 
-			const response = await axios.post("http://localhost:3000/api/users/login", formData);
-			login(response.data);
+			const data = await loginRequest(formData);
+			login(data);
+			localStorage.setItem("prefilled_email", formData.email);
 			redirectAfterLogin(navigate);
 		} catch (error) {
-			if (axios.isAxiosError(error)) {
-				return alert(error.response?.data.message);
-			}
-
-			console.error(error);
-			alert("Aconteceu um erro inesperado");
+			alert(getErrorMessage(error));
 		} finally {
 			setIsLoading(false);
 		}
