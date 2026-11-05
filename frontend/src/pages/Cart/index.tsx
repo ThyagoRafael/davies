@@ -4,10 +4,10 @@ import styles from "./Cart.module.css";
 import { getCartData } from "../../services/api/cart";
 import type { CartData } from "../../types/cart/CartData";
 import { Link, useNavigate } from "react-router-dom";
-import { AppError } from "../../errors/AppError";
 import type { UpdateAction } from "../../types/cartItem/updateAction";
 import { deleteAllItems, deleteItem, updateQuantityItem } from "../../services/api/cartItem";
 import PriceCard from "../../components/order/PriceCard";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function Cart() {
 	const [cartData, setCartData] = useState<CartData>({
@@ -29,18 +29,7 @@ export default function Cart() {
 
 				setCartData(data);
 			} catch (error: unknown) {
-				if (error instanceof AppError) {
-					if (error.statusCode === 401) {
-						localStorage.removeItem("user");
-						navigate("/entrar");
-						return;
-					}
-
-					alert(error.message);
-					return;
-				}
-
-				alert("Erro inesperado");
+				alert(getErrorMessage(error));
 			}
 		};
 
@@ -64,18 +53,7 @@ export default function Cart() {
 				totalPrice: data.totalPrice,
 			}));
 		} catch (error) {
-			if (error instanceof AppError) {
-				if (error.statusCode === 401) {
-					localStorage.removeItem("user");
-					navigate("/entrar");
-					return;
-				}
-
-				alert(error.message);
-				return;
-			}
-
-			alert("Erro inesperado");
+			alert(getErrorMessage(error));
 		} finally {
 			setLoading(false);
 		}
@@ -97,18 +75,7 @@ export default function Cart() {
 			}));
 			alert(data.message);
 		} catch (error) {
-			if (error instanceof AppError) {
-				if (error.statusCode === 401) {
-					localStorage.removeItem("user");
-					navigate("/entrar");
-					return;
-				}
-
-				alert(error.message);
-				return;
-			}
-
-			alert("Erro inesperado");
+			alert(getErrorMessage(error));
 		} finally {
 			setLoading(false);
 		}
@@ -123,18 +90,7 @@ export default function Cart() {
 			setCartData((prev) => ({ ...prev, items: [], itemsPrice: "0", totalPrice: "0" }));
 			alert(data.message);
 		} catch (error) {
-			if (error instanceof AppError) {
-				if (error.statusCode === 401) {
-					localStorage.removeItem("user");
-					navigate("/entrar");
-					return;
-				}
-
-				alert(error.message);
-				return;
-			}
-
-			alert("Erro inesperado");
+			alert(getErrorMessage(error));
 		} finally {
 			setLoading(false);
 		}
