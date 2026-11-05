@@ -3,7 +3,8 @@ import Field from "../../components/form/Field";
 import Button from "../../components/form/Button";
 import { useState, type FormEvent } from "react";
 import styles from "./Auth.module.css";
-import axios from "axios";
+import { registerRequest } from "../../services/api/auth";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function Register() {
 	const [formData, setFormData] = useState({
@@ -35,15 +36,10 @@ export default function Register() {
 		try {
 			setIsLoading(true);
 
-			const response = await axios.post("http://localhost:3000/api/users/register", formData);
-			localStorage.setItem("prefilled_email", response.data.email);
+			const data = await registerRequest(formData);
+			localStorage.setItem("prefilled_email", data.email);
 		} catch (error) {
-			if (axios.isAxiosError(error)) {
-				return alert(error.response?.data.message);
-			}
-
-			console.log(error);
-			alert("Aconteceu um erro inesperado");
+			alert(getErrorMessage(error));
 		} finally {
 			setIsLoading(false);
 		}
