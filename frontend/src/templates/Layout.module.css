@@ -7,9 +7,10 @@
 
 .main {
 	flex: 1;
+	position: relative;
 
 	display: flex;
 	flex-direction: column;
 
-	padding: 1.5rem 0.75rem;
+	padding: 1.5rem 0.75rem 3.5rem;
 }
