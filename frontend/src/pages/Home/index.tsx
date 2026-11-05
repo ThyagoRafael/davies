@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import styles from "./Home.module.css";
 import type { Product } from "../../types/Product";
 import { formatMoney } from "../../utils/formatMoney";
@@ -7,12 +7,11 @@ import { getAllProducts } from "../../services/api/products";
 import { FaCartPlus } from "react-icons/fa";
 import { BsCartCheck } from "react-icons/bs";
 import { addToCart } from "../../services/api/cartItem";
-import { AppError } from "../../errors/AppError";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function Home() {
 	const [products, setProducts] = useState<Product[]>([]);
 	const [addedToCart, setAddedToCart] = useState<Set<number>>(new Set());
-	const navigate = useNavigate();
 
 	useEffect(() => {
 		const fetchData = async () => {
@@ -37,18 +36,7 @@ export default function Home() {
 
 			alert(data.message);
 		} catch (error) {
-			if (error instanceof AppError) {
-				if (error.statusCode === 401) {
-					localStorage.removeItem("user");
-					navigate("/entrar");
-					return;
-				}
-
-				alert(error.message);
-				return;
-			}
-
-			alert("Erro inesperado");
+			alert(getErrorMessage(error));
 		}
 	};
 
