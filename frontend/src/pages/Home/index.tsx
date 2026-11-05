@@ -8,36 +8,53 @@ import { FaCartPlus } from "react-icons/fa";
 import { BsCartCheck } from "react-icons/bs";
 import { addToCart } from "../../services/api/cartItem";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import LoadingContainer from "../../components/loading/LoadingContainer";
+import Spinner from "../../components/loading/LoadingContainer/Spinner";
 
 export default function Home() {
 	const [products, setProducts] = useState<Product[]>([]);
 	const [addedToCart, setAddedToCart] = useState<Set<number>>(new Set());
+	const [isLoading, setIsLoading] = useState<boolean>(false);
+	const [isAddingToCart, setIsAddingToCart] = useState<boolean>(false);
 
 	useEffect(() => {
 		const fetchData = async () => {
-			const data = await getAllProducts();
+			setIsLoading(true);
 
-			setProducts(data);
+			try {
+				const data = await getAllProducts();
+				setProducts(data);
+			} catch (error) {
+				alert(getErrorMessage(error));
+			} finally {
+				setIsLoading(false);
+			}
 		};
 
 		fetchData();
 	}, []);
 
 	const handleAddToCart = async (productId: number) => {
-		try {
-			const data = await addToCart(productId);
+		setIsAddingToCart(true);
 
-			setAddedToCart((prev) => {
-				const newSet = new Set(prev);
-				newSet.add(productId);
+		setTimeout(async () => {
+			try {
+				const data = await addToCart(productId);
 
-				return newSet;
-			});
+				setAddedToCart((prev) => {
+					const newSet = new Set(prev);
+					newSet.add(productId);
 
-			alert(data.message);
-		} catch (error) {
-			alert(getErrorMessage(error));
-		}
+					return newSet;
+				});
+
+				alert(data.message);
+			} catch (error) {
+				alert(getErrorMessage(error));
+			} finally {
+				setIsAddingToCart(false);
+			}
+		}, 3000);
 	};
 
 	return (
@@ -47,9 +64,11 @@ export default function Home() {
 				<h2 className={styles.subtitle}>Aproveite nossas peças com os melhores preços</h2>
 			</header>
 
-			<ul className={styles.productsList}>
-				{products.length > 0 ? (
-					products.map((product) => (
+			{isLoading ? (
+				<LoadingContainer />
+			) : products.length > 0 ? (
+				<ul className={styles.productsList}>
+					{products.map((product) => (
 						<li key={product.id}>
 							<article className={styles.productCard}>
 								<Link to={`/produtos/${product.id}`}>
@@ -70,21 +89,29 @@ export default function Home() {
 
 									<button
 										onClick={() => handleAddToCart(product.id)}
-										disabled={addedToCart.has(product.id)}
+										disabled={addedToCart.has(product.id) || isAddingToCart}
 									>
-										{addedToCart.has(product.id) ? <BsCartCheck size={20} /> : <FaCartPlus size={20} />}
+										{isAddingToCart ? (
+											<Spinner
+												size={20}
+												color="#000"
+											/>
+										) : addedToCart.has(product.id) ? (
+											<BsCartCheck size={20} />
+										) : (
+											<FaCartPlus size={20} />
+										)}
 									</button>
 								</div>
 							</article>
 						</li>
-					))
-				) : (
-					<div className={styles.emptyContainer}>
-						<p>Erro ao carregar produtos</p>
-						<p>Recarregue a página</p>
-					</div>
-				)}
-			</ul>
+					))}
+				</ul>
+			) : (
+				<div className={styles.emptyContainer}>
+					<p>Não há produtos</p>
+				</div>
+			)}
 		</section>
 	);
 }
