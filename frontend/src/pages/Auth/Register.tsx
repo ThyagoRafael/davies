@@ -109,7 +109,7 @@ export default function Register() {
 						Cadastrar
 					</Button>
 					<p className={styles["action-paragraph"]}>
-						Já tem conta? <Link to="/login">Entrar</Link>
+						Já tem conta? <Link to="/entrar">Entrar</Link>
 					</p>
 				</div>
 			</form>
