@@ -26,6 +26,9 @@ class App {
 
 	routes() {
 		this.server.use("/api", routes);
+		this.server.get("/api/health", (req, res) => {
+			res.status(200).json({ health: "good" });
+		});
 	}
 
 	error() {
