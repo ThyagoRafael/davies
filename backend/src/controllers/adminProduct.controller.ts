@@ -21,18 +21,6 @@ export class AdminProductController {
 
 		const files = req.files;
 
-		if (Object.values(bodyData).some((value) => value === "" || value === undefined || value === null)) {
-			throw new AppError("Todos os campos são obrigatórios", 400);
-		}
-
-		if (bodyData.price <= 0) {
-			throw new AppError("O preço deve ser maior que 0", 400);
-		}
-
-		if (bodyData.stock <= 0) {
-			throw new AppError("O estoque deve ser maior que 0", 400);
-		}
-
 		if (!files || !Array.isArray(files)) {
 			throw new AppError("Imagens não foram enviadas", 400);
 		}
@@ -153,67 +141,43 @@ export class AdminProductController {
 
 	update = async (req: Request, res: Response) => {
 		const productId = Number(req.params.productId);
-		let bodyData;
+		const { imagesAction, ...updateData } = updateProductSchema.parse(req.body);
+		const files = (req.files ?? []) as Express.Multer.File[];
 
-		try {
-			bodyData = updateProductSchema.parse(req.body);
-		} catch {
-			throw new AppError("Formato do body está inválido");
-		}
-
-		const product = await prisma.product.findUnique({ where: { id: productId } });
-
-		if (!product) {
-			throw new AppError("Produto não encontrado", 404);
-		}
-
-		const { imagesAction, ...updateData } = bodyData;
+		const product = await prisma.product.findUnique({ where: { id: productId }, select: { id: true } });
+		if (!product) throw new AppError("Produto não encontrado", 404);
 
 		const cleanUpdateData = removeUndefined(updateData);
 
-		await prisma.product.update({ where: { id: product.id }, data: cleanUpdateData });
-
 		if (imagesAction) {
-			const files = (req.files ?? []) as Express.Multer.File[];
+			await this.productImageService.update(productId, files, imagesAction, cleanUpdateData);
+		} else {
+			if (files.length > 0) throw new AppError("Imagens enviadas sem imagesAction", 400);
 
-			await this.productImageService.update(productId, files, imagesAction);
+			if (Object.keys(cleanUpdateData).length > 0) {
+				await prisma.product.update({ where: { id: productId }, data: cleanUpdateData });
+			}
 		}
 
 		const updatedProduct = await prisma.product.findUnique({
-			where: {
-				id: productId,
-			},
+			where: { id: productId },
 			select: {
 				id: true,
 				name: true,
 				stock: true,
 				price: true,
-
-				productImages: {
-					orderBy: {
-						position: "asc",
-					},
-					take: 1,
-					select: {
-						url: true,
-					},
-				},
+				productImages: { orderBy: { position: "asc" }, take: 1, select: { url: true } },
 			},
 		});
+		if (!updatedProduct) throw new AppError("Produto não encontrado", 404);
 
-		if (!updatedProduct) {
-			throw new AppError("Produto atualizado não encontrado", 400);
-		}
-
-		const formattedUpdatedProduct = {
+		res.status(200).json({
 			id: updatedProduct.id,
 			name: updatedProduct.name,
 			stock: updatedProduct.stock,
 			price: updatedProduct.price,
 			imageUrl: updatedProduct.productImages[0]?.url,
-		};
-
-		res.status(200).json(formattedUpdatedProduct);
+		});
 	};
 
 	toggleStatus = async (req: Request, res: Response) => {

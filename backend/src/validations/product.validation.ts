@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { jsonPreprocess } from "../utils/jsonPreprocess.js";
 
-const MAX_IMAGES = 5;
+export const MAX_IMAGES = 8;
 
 const imageMetaSchema = z.object({
 	tempId: z.string().min(1).max(64),
