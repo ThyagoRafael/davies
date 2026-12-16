@@ -17,13 +17,7 @@ export class AdminProductController {
 			imagesMeta: req.body.imagesMeta,
 		};
 
-		let data;
-
-		try {
-			data = createProductSchema.parse(bodyData);
-		} catch {
-			throw new AppError("Body da requisição inválido", 400);
-		}
+		const data = createProductSchema.parse(bodyData);
 
 		const files = req.files;
 
