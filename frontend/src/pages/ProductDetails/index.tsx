@@ -8,6 +8,7 @@ import { formatMoney } from "../../utils/formatMoney";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { AppError } from "../../errors/AppError";
 import { addToCart } from "../../services/api/cartItem";
+import { getProductDetails } from "../../services/api/products";
 
 export default function ProductDetails() {
 	const [product, setProduct] = useState<Product | null>(null);
@@ -21,9 +22,9 @@ export default function ProductDetails() {
 	useEffect(() => {
 		const fetchData = async () => {
 			try {
-				const response = await axios.get(`http://localhost:3000/api/products/${productId}`);
+				const data = await getProductDetails(Number(productId));
 
-				setProduct(response.data);
+				setProduct(data);
 			} catch (error) {
 				if (axios.isAxiosError(error)) {
 					return alert(error.response?.data.message);
